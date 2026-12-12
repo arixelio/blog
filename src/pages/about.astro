@@ -1,13 +1,18 @@
 ---
-import Layout from "../layouts/BlogPost.astro"
+import { Github, Rss } from "lucide-astro"
+import SiteLayout from "../components/SiteLayout.astro"
+import { AUTHOR_NAME, GITHUB_URL, RSS_URL, SITE_DESCRIPTION, SITE_TITLE } from "../consts"
 ---
-
-<Layout
-  title='About Me'
-  description='Lorem ipsum dolor sit amet'
-  pubDate={new Date("August 08 2021")}
->
-  <p>
-    这里是 Arixel。
-  </p>
-</Layout>
+<SiteLayout title={`关于 / ${SITE_TITLE}`} description={SITE_DESCRIPTION}>
+  <article class="site-width page-content about">
+    <header class="page-heading"><h1>关于</h1></header>
+    <div class="prose"><p>我是 {AUTHOR_NAME}。</p><p>这里存放我的技术笔记。</p></div>
+    <nav class="about-links" aria-label="联系与订阅"><a href={GITHUB_URL} target="_blank" rel="noreferrer"><Github size={17} aria-hidden="true" />GitHub</a><a href={RSS_URL}><Rss size={17} aria-hidden="true" />订阅 RSS</a></nav>
+  </article>
+</SiteLayout>
+<style>
+  .about .prose p{margin-bottom:16px}
+  .about-links{display:flex;flex-wrap:wrap;gap:24px;margin-top:36px;font-size:.88rem}
+  .about-links a{display:inline-flex;align-items:center;gap:8px;color:var(--accent);text-decoration:underline;text-decoration-color:transparent}
+  .about-links a:hover{text-decoration-color:currentColor}
+</style>

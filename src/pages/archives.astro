@@ -1,139 +1,28 @@
 ---
 import { getCollection } from "astro:content"
-import BaseHead from "../components/BaseHead.astro"
-import Footer from "../components/Footer.astro"
-import Header from "../components/Header.astro"
-import FormattedDate from "../components/FormattedDate.astro"
+import PostList from "../components/PostList.astro"
+import SiteLayout from "../components/SiteLayout.astro"
 import { SITE_DESCRIPTION, SITE_TITLE } from "../consts"
-
-const posts = (await getCollection("post")).sort(
-  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
-)
-
-// Group posts by year
-const postsByYear: Record<number, typeof posts> = {}
-posts.forEach((post) => {
-  const year = post.data.pubDate.getFullYear()
-  if (!postsByYear[year]) {
-    postsByYear[year] = []
-  }
-  postsByYear[year].push(post)
-})
-
-const years = Object.keys(postsByYear)
-  .map(Number)
-  .sort((a, b) => b - a)
+import { groupPostsByYear, sortPosts, toPostSummary } from "../lib/posts.js"
+const posts = sortPosts((await getCollection("post")).map(toPostSummary))
+const groups = groupPostsByYear(posts)
+const tags = [...new Set(posts.flatMap((post) => post.tags))].sort((a,b) => a.localeCompare(b, "zh-CN"))
 ---
-
-<!doctype html>
-<html lang='en'>
-  <head>
-    <BaseHead
-      title={`Archives - ${SITE_TITLE}`}
-      description={SITE_DESCRIPTION}
-    />
-    <style>
-      main {
-        width: 720px;
-      }
-      .archives-container {
-        margin-top: 2rem;
-      }
-      .year-section {
-        margin-bottom: 3rem;
-      }
-      .year-heading {
-        font-size: 1.953em;
-        margin: 1.5rem 0 1rem 0;
-        color: rgb(var(--black));
-        border-bottom: 2px solid var(--accent);
-        padding-bottom: 0.5rem;
-      }
-      .post-list {
-        list-style-type: none;
-        padding: 0;
-        margin: 0;
-      }
-      .post-item {
-        padding: 0.75rem 0;
-        border-bottom: 1px solid rgb(var(--gray-light));
-        transition: background-color 0.2s ease;
-      }
-      .post-item:last-child {
-        border-bottom: none;
-      }
-      .post-item:hover {
-        background-color: rgba(35, 55, 255, 0.05);
-        padding-left: 0.5rem;
-      }
-      .post-title {
-        margin: 0;
-        font-size: 1.25em;
-      }
-      .post-link {
-        color: var(--accent);
-        text-decoration: none;
-        transition: color 0.2s ease;
-      }
-      .post-link:hover {
-        color: var(--accent-dark);
-        text-decoration: underline;
-      }
-      .post-date {
-        color: rgb(var(--gray));
-        font-size: 0.95em;
-        margin-right: 1rem;
-      }
-      .post-meta {
-        display: flex;
-        align-items: center;
-        gap: 1rem;
-        margin-top: 0.25rem;
-      }
-      @media (max-width: 720px) {
-        main {
-          padding: 1em;
-        }
-      }
-    </style>
-  </head>
-  <body>
-    <Header />
-    <main>
-      <h1>Archives</h1>
-      <p>All posts by year</p>
-
-      <div class='archives-container'>
-        {
-          years.map((year) => (
-            <div class='year-section'>
-              <h2 class='year-heading'>{year}</h2>
-              <ul class='post-list'>
-                {postsByYear[year].map((post) => (
-                  <li class='post-item'>
-                    <h3 class='post-title'>
-                      <a href={`/post/${post.id}/`} class='post-link'>
-                        {post.data.title}
-                      </a>
-                    </h3>
-                    <div class='post-meta'>
-                      <span class='post-date'>
-                        <FormattedDate date={post.data.pubDate} />
-                      </span>
-                      {post.data.description && (
-                        <p style='margin: 0; color: rgb(var(--gray)); font-size: 0.95em;'>
-                          {post.data.description}
-                        </p>
-                      )}
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))
-        }
-      </div>
-    </main>
-    <Footer />
-  </body>
-</html>
+<SiteLayout title={`归档 / ${SITE_TITLE}`} description={SITE_DESCRIPTION} {posts}>
+  <div class="site-width page-content" data-archive>
+    <header class="page-heading"><h1>归档</h1><p>{posts.length} 篇文章</p></header>
+    <div class="filters" role="group" aria-label="标签筛选"><button type="button" data-tag-filter="all" aria-pressed="true">全部</button>{tags.map((tag) => <button type="button" data-tag-filter={tag} aria-pressed="false">{tag}</button>)}</div>
+    <div class="years">{[...groups].map(([year, yearPosts]) => <section class="year" data-year-group aria-label={`${year} 年文章`}><h2>{year}</h2><PostList posts={yearPosts} /></section>)}</div>
+    <p data-archive-empty hidden class="empty">没有匹配的文章。</p>
+  </div>
+</SiteLayout>
+<script>import { initArchive } from "../scripts/archive-filter.js"; document.querySelectorAll("[data-archive]").forEach((root) => initArchive(root))</script>
+<style>
+  .filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
+  .filters button{padding:6px 14px;border:0;border-radius:6px;background:transparent;color:var(--muted);font-size:.85rem}
+  .filters button:hover{background:var(--hover);color:var(--ink)}
+  .filters button[aria-pressed="true"]{background:var(--selected);color:var(--accent);font-weight:600}
+  .year + .year{margin-top:28px}
+  .year>h2{margin:0 0 8px;color:var(--ink);font-size:1.1rem;font-weight:650;font-variant-numeric:tabular-nums}
+  .empty{padding:24px 0;color:var(--muted)}
+</style>

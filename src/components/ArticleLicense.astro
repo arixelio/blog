@@ -1,0 +1,45 @@
+---
+import { CreativeCommons } from "lucide-astro"
+import { AUTHOR_NAME, CONTENT_LICENSE } from "../consts"
+import LicenseLink from "./LicenseLink.astro"
+interface Props { title: string; pubDate: Date }
+const { title, pubDate } = Astro.props
+const permalink = new URL(Astro.url.pathname, Astro.site ?? Astro.url)
+const published = `${pubDate.getFullYear()}-${String(pubDate.getMonth() + 1).padStart(2, "0")}-${String(pubDate.getDate()).padStart(2, "0")}`
+---
+<footer class="article-license" aria-label="文章许可声明">
+  <div class="license-watermark" aria-hidden="true"><CreativeCommons size={224} aria-hidden="true" /></div>
+  <div class="license-content">
+    <div class="license-heading"><p class="license-title">{title}</p><a class="license-address" href={permalink.href} rel="bookmark">{permalink.href}</a></div>
+    <dl class="license-meta">
+      <div><dt>作者</dt><dd>{AUTHOR_NAME}</dd></div>
+      <div><dt>发布于</dt><dd><time datetime={pubDate.toISOString()}>{published}</time></dd></div>
+      <div class="license-permission"><dt>许可协议</dt><dd><LicenseLink /></dd></div>
+    </dl>
+    <p class="license-scope">除另有声明外，{CONTENT_LICENSE.scope}</p>
+  </div>
+</footer>
+<style>
+  .article-license{position:relative;isolation:isolate;overflow:hidden;margin-top:28px;padding:12px 14px;border:1px solid var(--rule);border-radius:6px;background:color-mix(in srgb,var(--code) 60%,var(--document));color:var(--muted);font-size:.75rem;line-height:1.6;transition:background-color var(--duration-slow) var(--ease),border-color var(--duration-slow) var(--ease),color var(--duration-slow) var(--ease)}
+  .article-license p{margin:0}
+  .license-content{position:relative;z-index:1;min-width:0}
+  .license-heading{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px}
+  .article-license .license-title{color:var(--ink);font-size:.82rem;font-weight:500;line-height:1.5;overflow-wrap:anywhere}
+  .license-address{min-width:0;color:var(--muted);font-size:.72rem;line-height:1.5;text-decoration:underline;text-decoration-color:transparent;overflow-wrap:anywhere}
+  .license-address:hover{color:var(--accent);text-decoration-color:currentColor}
+  .license-meta{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px;margin:8px 0 0}
+  .license-meta>div{display:flex;align-items:baseline;gap:6px;min-width:0;max-width:100%}
+  .license-meta dt{flex-shrink:0;margin:0;color:var(--muted);font-size:.72rem}
+  .license-meta dd{min-width:0;margin:0;color:var(--muted);font-size:.75rem;overflow-wrap:anywhere}
+  .article-license .license-scope{margin-top:6px;font-size:.7rem;line-height:1.6;overflow-wrap:anywhere}
+  .license-watermark{position:absolute;top:50%;right:-14px;transform:translateY(-50%);color:var(--ink);opacity:.045;pointer-events:none;user-select:none}
+  .license-watermark :global(svg){display:block;width:112px;height:112px}
+  @media(max-width:480px){
+    .article-license{padding:10px 12px}
+    .license-heading{display:block}
+    .license-address{display:block;margin-top:2px}
+    .license-meta{column-gap:14px}
+    .license-watermark{top:auto;bottom:-12px;transform:none}
+    .license-watermark :global(svg){width:96px;height:96px}
+  }
+</style>

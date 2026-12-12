@@ -1,0 +1,10 @@
+---
+import BaseHead from "./BaseHead.astro"
+import Footer from "./Footer.astro"
+import Header from "./Header.astro"
+import { getCollection } from "astro:content"
+import { sortPosts, toPostSummary } from "../lib/posts.js"
+const { title, description, image, posts = [], hasToc = false } = Astro.props
+const searchPosts = posts.length ? posts : sortPosts((await getCollection("post")).map(toPostSummary))
+---
+<!doctype html><html lang="zh-CN"><head><BaseHead {title} {description} {image} /></head><body><a class="skip-link" href="#main">跳至正文</a><Header posts={searchPosts} /><main id="main" class:list={["page-main", "site-width", { "has-toc": hasToc }]}><div class="document-sheet"><slot /></div></main><Footer /></body></html>

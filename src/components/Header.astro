@@ -1,67 +1,82 @@
 ---
-import { SITE_TITLE } from "../consts"
-import HeaderLink from "./HeaderLink.astro"
+import { Archive, House, Menu, Moon, Search, Sun, UserRound, X } from "lucide-astro"
+import { AUTHOR_NAME } from "../consts"
+const { posts = [] } = Astro.props
 ---
-
-<header>
-  <nav>
-    <h2><a href='/'>{SITE_TITLE}</a></h2>
-    <div class='internal-links'>
-      <HeaderLink href='/'>Home</HeaderLink>
-      <HeaderLink href='/archives'>Archives</HeaderLink>
-      <HeaderLink href='/about'>About</HeaderLink>
+<header class="site-header" data-header data-posts={JSON.stringify(posts)}>
+  <div class="site-width header-grid">
+    <a class="brand" href="/" aria-label={`${AUTHOR_NAME} 首页`}>{AUTHOR_NAME}</a>
+    <nav class="desktop-nav" aria-label="主导航">
+      <a href="/" aria-current={Astro.url.pathname === "/" ? "page" : undefined}><House size={15} aria-hidden="true" />首页</a>
+      <a href="/archives" aria-current={Astro.url.pathname.startsWith("/archives") ? "page" : undefined}><Archive size={15} aria-hidden="true" />归档</a>
+      <a href="/about" aria-current={Astro.url.pathname.startsWith("/about") ? "page" : undefined}><UserRound size={15} aria-hidden="true" />关于</a>
+    </nav>
+    <div class="header-actions">
+      <div class="search-wrap" data-search>
+        <button class="icon-button" type="button" data-search-toggle aria-expanded="false" aria-controls="search-panel" title="搜索"><Search size={18} aria-hidden="true" /><span class="sr-only">搜索文章</span></button>
+        <div class="search-panel" id="search-panel" data-search-panel hidden role="search" aria-label="文章搜索">
+          <div class="search-field">
+            <Search size={18} aria-hidden="true" />
+            <label class="sr-only" for="article-search">搜索文章</label>
+            <input id="article-search" type="search" placeholder="搜索文章…" autocomplete="off" data-search-input aria-controls="search-results" />
+            <button class="icon-button search-clear" type="button" data-search-clear hidden aria-label="清空搜索" title="清空搜索"><X size={16} aria-hidden="true" /></button>
+          </div>
+          <p class="search-hint" data-search-hint>搜索标题、摘要或标签</p>
+          <div class="search-results" id="search-results" data-search-results hidden role="region" aria-label="搜索结果" aria-live="polite"></div>
+          <div class="search-footer" aria-hidden="true"><span>↑ ↓ 选择文章</span><span>Esc 关闭</span></div>
+        </div>
+      </div>
+      <button class="icon-button theme-toggle" type="button" data-theme-toggle title="切换主题"><Moon class="moon-icon" size={18} aria-hidden="true" /><Sun class="sun-icon" size={18} aria-hidden="true" /><span class="sr-only">切换明暗主题</span></button>
+      <button class="icon-button menu-toggle" type="button" data-menu-toggle aria-expanded="false" title="菜单"><Menu size={20} aria-hidden="true" /><span class="sr-only">打开菜单</span></button>
     </div>
-    <div class='social-links'>
-      <a href='https://github.com/arixelio' target='_blank'>
-        <span class='sr-only'>Go to Astro's GitHub repo</span>
-        <svg viewBox='0 0 16 16' aria-hidden='true' width='32' height='32'
-          ><path
-            fill='currentColor'
-            d='M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8z'
-          ></path></svg
-        >
-      </a>
-    </div>
-  </nav>
+  </div>
+  <div class="mobile-drawer" data-menu hidden><nav class="site-width" aria-label="移动端导航"><a href="/"><House size={16} aria-hidden="true" />首页</a><a href="/archives"><Archive size={16} aria-hidden="true" />归档</a><a href="/about"><UserRound size={16} aria-hidden="true" />关于</a><button type="button" data-theme-toggle-mobile><Moon size={16} aria-hidden="true" />切换明暗主题</button></nav></div>
 </header>
-<style>
-  header {
-    margin: 0;
-    padding: 0 1em;
-    background: white;
-    box-shadow: 0 2px 8px rgba(var(--black), 5%);
-  }
-  h2 {
-    margin: 0;
-    font-size: 1em;
-  }
-
-  h2 a,
-  h2 a.active {
-    text-decoration: none;
-  }
-  nav {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-  nav a {
-    padding: 0.5em;
-    color: var(--black);
-    border-bottom: 4px solid transparent;
-    text-decoration: none;
-  }
-  nav a.active {
-    text-decoration: none;
-    border-bottom-color: var(--accent);
-  }
-  .social-links,
-  .social-links a {
-    display: flex;
-  }
-  @media (max-width: 720px) {
-    .social-links {
-      display: none;
-    }
+<script>
+  import { initHeader } from "../scripts/header.js"
+  document.querySelectorAll("[data-header]").forEach((header) => initHeader(header))
+</script>
+<style lang="scss">
+  .site-header{position:sticky;top:0;z-index:40;border-bottom:1px solid var(--rule);background:var(--document);background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);transition:background-color var(--duration-slow) var(--ease),border-color var(--duration-slow) var(--ease)}
+  .header-grid{display:flex;min-height:60px;align-items:center;gap:24px}
+  .brand{margin-right:auto;font-size:1.1rem;font-weight:650;letter-spacing:-.035em;text-decoration:none}
+  .desktop-nav{display:flex;gap:4px;align-items:center}
+  .desktop-nav a{position:relative;display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:6px;color:var(--muted);font-size:.85rem;text-decoration:none}
+  .desktop-nav a :global(svg){opacity:.75;flex-shrink:0;transition:opacity var(--duration) var(--ease)}
+  .desktop-nav a:hover :global(svg),.desktop-nav a[aria-current="page"] :global(svg){opacity:1}
+  .desktop-nav a:hover{background:var(--hover);color:var(--ink)}
+  .desktop-nav a[aria-current="page"]{color:var(--ink);font-weight:600}
+  .desktop-nav a[aria-current="page"]::after{content:"";position:absolute;bottom:1px;left:calc(50% - 7px);width:14px;height:2px;border-radius:2px;background:var(--accent)}
+  .header-actions{display:flex;gap:4px;align-items:center}
+  .search-wrap{position:relative;display:flex}
+  .search-panel{position:absolute;top:calc(100% + 12px);right:0;width:min(380px,calc(100vw - 40px));padding:8px;border:1px solid var(--rule);border-radius:12px;background:var(--surface);box-shadow:var(--shadow);animation:popover-enter var(--duration) var(--ease) both}
+  .search-field{display:flex;align-items:center;gap:10px;min-height:46px;padding:0 10px;border:1px solid var(--rule);border-radius:7px;background:var(--paper);color:var(--muted);transition:border-color var(--duration) var(--ease),box-shadow var(--duration) var(--ease),background-color var(--duration) var(--ease)}
+  .search-field:focus-within{border-color:var(--accent);box-shadow:0 0 0 2px var(--selected)}
+  .search-field> :global(svg){flex-shrink:0}
+  .search-field input{min-width:0;flex:1;width:100%;height:44px;padding:0;border:0;border-radius:0;outline:none;background:transparent;color:var(--ink);font-size:.9rem;appearance:none}
+  .search-field input::placeholder{color:var(--muted)}
+  .search-field input::-webkit-search-cancel-button{display:none}
+  .search-clear{width:32px;height:32px;flex-shrink:0}
+  .search-wrap.is-open>[data-search-toggle]{background:var(--hover);color:var(--ink)}
+  .search-results{max-height:min(360px,calc(100dvh - 220px));overflow-y:auto;overscroll-behavior:contain;margin-top:8px}
+  .search-results :global(a){display:block;padding:10px 12px;border-radius:5px;font-size:.9rem;text-decoration:none;overflow-wrap:anywhere}
+  .search-results :global(a:hover),.search-results :global(a:focus-visible){background:var(--hover)}
+  .search-results :global(.search-empty){margin:0;padding:12px;color:var(--muted);font-size:.85rem}
+  .search-hint{margin:0;padding:18px 12px;color:var(--muted);font-size:.82rem}
+  .search-footer{display:flex;justify-content:space-between;gap:12px;margin-top:8px;padding:8px 10px 2px;border-top:1px solid var(--rule);color:var(--muted);font-size:.7rem}
+  .menu-toggle{display:none}.sun-icon{display:none}
+  :global([data-theme="dark"]) .moon-icon{display:none}
+  :global([data-theme="dark"]) .sun-icon{display:block}
+  .mobile-drawer{display:none;position:absolute;top:100%;left:0;right:0;padding:8px 0 16px;border-bottom:1px solid var(--rule);background:var(--surface);box-shadow:var(--shadow);animation:popover-enter var(--duration) var(--ease) both}
+  .mobile-drawer nav{display:grid;gap:4px}
+  .mobile-drawer a,.mobile-drawer button{display:flex;align-items:center;gap:10px;padding:10px 12px;border:0;border-radius:6px;background:transparent;text-align:left;text-decoration:none;font-size:.9rem}
+  .mobile-drawer a:hover,.mobile-drawer button:hover{background:var(--hover)}
+  @media(max-width:600px){
+    .header-grid{min-height:56px;gap:16px}.desktop-nav{display:none}.menu-toggle{display:inline-grid}
+    .mobile-drawer{display:block}
+    .icon-button{width:40px;height:40px}
+    .search-panel{position:fixed;top:64px;left:16px;right:16px;width:auto}
+    .search-footer{display:none}
+    .search-clear{width:36px;height:40px}
   }
 </style>

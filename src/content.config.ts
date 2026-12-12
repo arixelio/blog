@@ -8,11 +8,14 @@ const post = defineCollection({
 	schema: ({ image }) =>
 		z.object({
 			title: z.string(),
+				serial: z.number().int().positive().max(Number.MAX_SAFE_INTEGER),
 			description: z.string().optional(),
 			// Transform string to Date object
 			pubDate: z.coerce.date(),
 			updatedDate: z.coerce.date().optional(),
 			heroImage: image().optional(),
+			tags: z.array(z.string()).default([]),
+			featured: z.boolean().default(false),
 		}),
 });
 

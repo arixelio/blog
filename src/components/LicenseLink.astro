@@ -1,0 +1,10 @@
+---
+import { CreativeCommons } from "lucide-astro"
+import { CONTENT_LICENSE } from "../consts"
+---
+<a class="license-link" href={CONTENT_LICENSE.url} rel="license noopener noreferrer" target="_blank" title={`${CONTENT_LICENSE.title}。${CONTENT_LICENSE.scope}`} aria-label={`${CONTENT_LICENSE.name} 许可协议（新标签页打开）`}><CreativeCommons size={14} aria-hidden="true" /><span>{CONTENT_LICENSE.name}</span></a>
+<style>
+  .license-link{display:inline-flex;align-items:center;gap:5px;vertical-align:baseline;color:inherit;white-space:nowrap;text-decoration:underline;text-decoration-color:transparent}
+  .license-link:hover{text-decoration-color:currentColor;color:var(--accent)}
+  .license-link :global(svg){flex-shrink:0;opacity:.8}
+</style>

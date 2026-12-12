@@ -1,0 +1,7 @@
+---
+import FormattedDate from "./FormattedDate.astro"
+interface Props { post: { pubDate: Date; readingMinutes: number; tags?: string[] } }
+const { post } = Astro.props
+---
+<div class="post-meta"><FormattedDate date={post.pubDate} /><span aria-hidden="true">/</span><span>{post.readingMinutes} 分钟阅读</span>{post.tags?.map((tag) => <span class="tag">{tag}</span>)}</div>
+<style>.post-meta{display:flex;flex-wrap:wrap;align-items:center;gap:.55rem;color:var(--muted);font-size:.75rem}</style>

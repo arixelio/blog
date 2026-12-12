@@ -1,9 +1,11 @@
 ---
 import { type CollectionEntry, getCollection, render } from 'astro:content';
 import BlogPost from '../../layouts/BlogPost.astro';
+import { getAdjacentPosts, getRelatedPosts, sortPosts, toPostSummary, validatePostSerials } from '../../lib/posts.js';
 
 export async function getStaticPaths() {
 	const posts = await getCollection('post');
+	validatePostSerials(posts.map(toPostSummary));
 	return posts.map((post) => ({
 		params: { slug: post.id },
 		props: post,
@@ -12,9 +14,13 @@ export async function getStaticPaths() {
 type Props = CollectionEntry<'post'>;
 
 const post = Astro.props;
-const { Content } = await render(post);
+const { Content, headings } = await render(post);
+const posts = sortPosts((await getCollection('post')).map(toPostSummary));
+const current = posts.find(({ id }) => id === post.id);
+const { previous, next } = getAdjacentPosts(posts, post.id);
+const related = current ? getRelatedPosts(posts, current, 3) : [];
 ---
 
-<BlogPost {...post.data}>
+<BlogPost {...post.data} readingMinutes={current?.readingMinutes ?? 1} {headings} {previous} {next} {related} {posts}>
 	<Content />
 </BlogPost>

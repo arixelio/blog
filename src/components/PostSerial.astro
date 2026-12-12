@@ -1,0 +1,9 @@
+---
+import { formatPostSerial } from "../lib/posts.js"
+interface Props { serial: number }
+const { serial } = Astro.props
+---
+<span class="post-serial"><span class="sr-only">文章编号 </span>{formatPostSerial(serial)}</span>{" "}
+<style>
+  .post-serial{display:inline-block;flex-shrink:0;padding:1px 6px;border:1px solid color-mix(in srgb,var(--accent) 15%,var(--rule));border-radius:4px;background:color-mix(in srgb,var(--accent) 5%,var(--document));color:color-mix(in srgb,var(--accent) 72%,var(--muted));font-family:var(--mono);font-size:.72rem;font-weight:400;line-height:1.5;letter-spacing:0;white-space:nowrap;font-variant-numeric:tabular-nums;transition:color var(--duration-slow) var(--ease),background-color var(--duration-slow) var(--ease),border-color var(--duration-slow) var(--ease)}
+</style>

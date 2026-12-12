@@ -1,94 +1,65 @@
 ---
 import { Image } from "astro:assets"
-import type { CollectionEntry } from "astro:content"
-import BaseHead from "../components/BaseHead.astro"
-import Footer from "../components/Footer.astro"
+import { CalendarDays, Clock3 } from "lucide-astro"
+import type { ImageMetadata, MarkdownHeading } from "astro"
+import type { toPostSummary } from "../lib/posts.js"
+import ArticleNavigation from "../components/ArticleNavigation.astro"
+import ArticleLicense from "../components/ArticleLicense.astro"
 import FormattedDate from "../components/FormattedDate.astro"
-import Header from "../components/Header.astro"
-
-type Props = CollectionEntry<"post">["data"]
-
-const { title, description, pubDate, updatedDate, heroImage } = Astro.props
-
-// Convert pubDate to Date object if it's a string
-const pubDateObj = pubDate instanceof Date ? pubDate : new Date(pubDate)
-const updatedDateObj = updatedDate ? (updatedDate instanceof Date ? updatedDate : new Date(updatedDate)) : null
+import PostSerial from "../components/PostSerial.astro"
+import SiteLayout from "../components/SiteLayout.astro"
+import TableOfContents from "../components/TableOfContents.astro"
+import { isLongArticle } from "../scripts/article.js"
+type PostSummary = ReturnType<typeof toPostSummary>
+interface Props {
+  title: string
+  serial: number
+  description?: string
+  pubDate: Date
+  updatedDate?: Date
+  heroImage?: ImageMetadata
+  tags?: string[]
+  readingMinutes: number
+  headings?: MarkdownHeading[]
+  previous?: PostSummary
+  next?: PostSummary
+  related?: PostSummary[]
+  posts?: PostSummary[]
+}
+const { title, serial, description, pubDate, updatedDate, heroImage, tags = [], readingMinutes, headings = [], previous, next, related = [], posts = [] } = Astro.props
+const showToc = isLongArticle(headings)
 ---
-
-<html lang='en'>
-  <head>
-    <BaseHead title={title} description={description || ""} />
-    <style>
-      main {
-        width: calc(100% - 2em);
-        max-width: 100%;
-        margin: 0;
-      }
-      .hero-image {
-        width: 100%;
-      }
-      .hero-image img {
-        display: block;
-        margin: 0 auto;
-        border-radius: 12px;
-        box-shadow: var(--box-shadow);
-      }
-      .prose {
-        width: 1000px;
-        max-width: calc(100% - 2em);
-        margin: auto;
-        padding: 1em;
-        color: rgb(var(--gray-dark));
-      }
-      .title {
-        margin-bottom: 1em;
-        padding: 1em 0;
-        text-align: center;
-        line-height: 1;
-      }
-      .title h1 {
-        margin: 0 0 0.5em 0;
-      }
-      .date {
-        margin-bottom: 0.5em;
-        color: rgb(var(--gray));
-      }
-      .last-updated-on {
-        font-style: italic;
-      }
-    </style>
-  </head>
-
-  <body>
-    <Header />
-    <main>
-      <article>
-        <div class='hero-image'>
-          {
-            heroImage && (
-              <Image width={1020} height={510} src={heroImage} alt='' />
-            )
-          }
-        </div>
-        <div class='prose'>
-          <div class='title'>
-            <div class='date'>
-              <h1>{title}</h1>
-              <FormattedDate date={pubDateObj} />
-              {
-                updatedDateObj && (
-                  <div class='last-updated-on'>
-                    Last updated on <FormattedDate date={updatedDateObj} />
-                  </div>
-                )
-              }
-            </div>
-            <hr />
-          </div>
-          <slot />
-        </div>
-      </article>
-    </main>
-    <Footer />
-  </body>
-</html>
+<SiteLayout {title} description={description || title} image={heroImage} {posts} hasToc={showToc}>
+  <article class="article-shell">
+    <header class="article-header site-width"><h1>{title}</h1><div class="article-summary"><PostSerial {serial} />{description && <p class="dek">{description}</p>}<div class="article-meta"><span class="meta-item"><CalendarDays size={14} aria-hidden="true" /><FormattedDate date={pubDate} /></span><span class="meta-item"><Clock3 size={14} aria-hidden="true" />{readingMinutes} 分钟阅读</span>{updatedDate && <span>更新于 <FormattedDate date={updatedDate} /></span>}{tags.map((tag) => <span class="tag">{tag}</span>)}</div></div></header>
+    {heroImage && <div class="hero site-width"><Image width={1180} height={590} src={heroImage} alt="" /></div>}
+    {showToc && <details class="mobile-toc site-width"><summary>文章目录</summary><TableOfContents {headings} /></details>}
+    <div class:list={["article-grid", "site-width", !showToc && "no-toc"]}>
+      <div class="prose" data-article><slot /><ArticleLicense {title} {pubDate} /><ArticleNavigation {previous} {next} {related} /></div>
+      {showToc && <aside class="desktop-toc"><TableOfContents {headings} /></aside>}
+    </div>
+  </article>
+</SiteLayout>
+<script>import { initArticle } from "../scripts/article.js"; initArticle(document)</script>
+<style lang="scss">
+  .article-shell{position:relative}
+  .article-header{padding-block:0 20px}
+  .article-header h1{margin:0;font-size:1.7rem;line-height:1.35;font-weight:650;letter-spacing:-.035em;overflow-wrap:anywhere}
+  .article-summary{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin-top:8px}
+  .dek{min-width:0;margin:0;color:var(--muted);font-size:.92rem;line-height:1.65;overflow-wrap:anywhere}
+  .article-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;max-width:100%;min-width:0;color:var(--muted);font-size:.75rem}
+  .article-meta .tag{padding:0 6px;font-size:inherit;line-height:1.7}
+  .meta-item{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}.meta-item :global(svg){flex-shrink:0;opacity:.8}
+  .hero{margin-bottom:36px}.hero img{width:100%;height:auto}
+  .article-grid{position:relative}
+  .desktop-toc{position:absolute;top:0;left:calc(100% + 65px);width:180px;height:100%}
+  .desktop-toc :global(.toc){position:sticky;top:88px;max-height:calc(100vh - 116px);overflow-y:auto}
+  .mobile-toc{display:none;margin-bottom:28px;border-radius:6px;background:var(--hover);padding:12px 16px}
+  .mobile-toc summary{cursor:pointer;font-size:.85rem;font-weight:500}
+  .mobile-toc[open] :global(.toc){margin-top:16px}
+  :global(.copy-code){position:absolute;top:8px;right:8px;padding:4px 10px;border:0;border-radius:4px;background:var(--surface);color:var(--muted);font-family:var(--sans);font-size:.72rem}
+  :global(.copy-code:hover){color:var(--ink);background:var(--hover)}
+  :global(.prose pre::before){content:attr(data-language);position:absolute;top:12px;left:20px;color:var(--muted);font-family:var(--sans);font-size:.68rem;text-transform:uppercase;letter-spacing:.04em}
+  @media(max-width:1119px){.desktop-toc{display:none}.mobile-toc{display:block}}
+  @media(max-width:720px){.article-header h1{font-size:1.5rem}.dek{font-size:.9rem}.article-meta{gap:6px 10px;font-size:.72rem}}
+</style>
