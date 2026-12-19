@@ -1,11 +1,11 @@
 ---
 import { Archive, House, Menu, Moon, Search, Sun, UserRound, X } from "lucide-astro"
-import { AUTHOR_NAME } from "../consts"
+import { SITE_TITLE } from "../consts"
 const { posts = [] } = Astro.props
 ---
 <header class="site-header" data-header data-posts={JSON.stringify(posts)}>
   <div class="site-width header-grid">
-    <a class="brand" href="/" aria-label={`${AUTHOR_NAME} 首页`}>{AUTHOR_NAME}</a>
+    <a class="brand" href="/" aria-label={`${SITE_TITLE} 首页`}>{SITE_TITLE}</a>
     <nav class="desktop-nav" aria-label="主导航">
       <a href="/" aria-current={Astro.url.pathname === "/" ? "page" : undefined}><House size={15} aria-hidden="true" />首页</a>
       <a href="/archives" aria-current={Astro.url.pathname.startsWith("/archives") ? "page" : undefined}><Archive size={15} aria-hidden="true" />归档</a>
